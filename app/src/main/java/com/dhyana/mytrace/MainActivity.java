@@ -45,6 +45,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvStatus;
     private WebView webView;
     private TiandituAPI tiandituAPI;
+    private boolean isDebugMode = false; // Debug mode toggle variable
     
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -101,6 +102,33 @@ public class MainActivity extends AppCompatActivity {
                     searchAddress(address);
                 }
             });
+            
+            // Add long press listener to toggle debug mode
+            btnSearch.setOnLongClickListener(new View.OnLongClickListener() {
+                @Override
+                public boolean onLongClick(View v) {
+                    toggleDebugMode();
+                    return true;
+                }
+            });
+        }
+    }
+    
+    /**
+     * Toggle debug mode and update map display
+     */
+    private void toggleDebugMode() {
+        isDebugMode = !isDebugMode;
+        Log.d(TAG, "Debug mode toggled: " + isDebugMode);
+        
+        // Show toast to indicate debug mode change
+        String message = isDebugMode ? "Debug模式已开启" : "Debug模式已关闭";
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+        
+        // Update debug visibility in WebView
+        if (webView != null) {
+            String jsCode = "toggleDebugVisibility(" + isDebugMode + ");";
+            webView.evaluateJavascript(jsCode, null);
         }
     }
     
@@ -378,7 +406,7 @@ public class MainActivity extends AppCompatActivity {
                 "</style>" +
                 "</head>" +
                 "<body onLoad='onLoad()'>" +
-                "<div class='debug' id='debugInfo'>正在加载天地图...</div>" +
+                "<div class='debug' id='debugInfo' style='display:none;'>正在加载天地图...</div>" +
                 "<div id='mapDiv'></div>" +
                 "<script>" +
                 "var map;" +
@@ -394,6 +422,13 @@ public class MainActivity extends AppCompatActivity {
                 "    debugDiv.innerHTML += '<br/><span class=\"' + className + '\">' + new Date().toLocaleTimeString() + ': ' + message + '</span>';" +
                 "  }" +
                 "  console.log(message);" +
+                "}" +
+                "" +
+                "function toggleDebugVisibility(show) {" +
+                "  var debugDiv = document.getElementById('debugInfo');" +
+                "  if (debugDiv) {" +
+                "    debugDiv.style.display = show ? 'block' : 'none';" +
+                "  }" +
                 "}" +
                 "" +
                 "function onLoad() {" +
